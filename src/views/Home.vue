@@ -17,6 +17,7 @@ const settings = state.settings
 const now = useNow()
 
 const editing = ref(false)
+const editTrigger = ref<HTMLButtonElement | null>(null)
 
 // Sort new bookmarks into sections, if that's turned on (customize panel → Bookmarks).
 useAutoSortWatcher()
@@ -94,7 +95,25 @@ onBeforeUnmount(() => {
   clearTimeout(quiet)
 })
 
-const focusSearchOnSlash = (event: KeyboardEvent) => {
+const finishEditing = async () => {
+  editing.value = false
+  await nextTick()
+  editTrigger.value?.focus()
+}
+
+const onHomeKey = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') {
+    if (!editing.value || event.defaultPrevented || event.repeat || event.isComposing) return
+    // Customize and What's new are teleported and handle Escape themselves.
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
+
+    // Commit any native change event (e.g. normalizing an edited URL) before unmounting.
+    const active = document.activeElement
+    if (active instanceof HTMLElement && typing(active)) active.blur()
+    event.preventDefault()
+    void finishEditing()
+    return
+  }
   if (event.key !== '/' || !settings.search) return
 
   const target = event.target
@@ -104,8 +123,8 @@ const focusSearchOnSlash = (event: KeyboardEvent) => {
   searchInput.value?.focus()
 }
 
-onMounted(() => window.addEventListener('keydown', focusSearchOnSlash))
-onBeforeUnmount(() => window.removeEventListener('keydown', focusSearchOnSlash))
+onMounted(() => window.addEventListener('keydown', onHomeKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onHomeKey))
 
 /** Where the block sits. Editing always works from the top, so the cards don't jump as they grow. */
 const ALIGN: Record<Position, string> = {
@@ -167,12 +186,13 @@ const newSection = async () => {
       <button
         v-if="editing"
         class="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-neutral-900 shadow-lg transition hover:bg-white/85"
-        @click="editing = false"
+        @click="finishEditing"
       >
         <Check :size="15" /> Done
       </button>
       <button
         v-else
+        ref="editTrigger"
         class="icon-btn"
         title="Edit links"
         aria-label="Edit links"
