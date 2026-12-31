@@ -27,7 +27,7 @@ export const defaultPages = (): Page[] => [{ id: 'home', name: 'Home' }]
 export type ClockStyle = 'off' | '12h' | '24h'
 export type SearchEngine = 'google' | 'duckduckgo' | 'bing'
 /** How a link reacts to the pointer (or keyboard focus). See .tl-link in style.css. */
-export type HoverStyle = 'fade' | 'lift' | 'expand' | 'glow' | 'slide' | 'glitch' | 'pixelate' | 'none'
+export type HoverStyle = 'fade' | 'lift' | 'expand' | 'glow' | 'slide' | 'glitch' | 'pixelate' | 'underline' | 'none'
 
 export const HOVER_STYLES: { id: HoverStyle; name: string }[] = [
   { id: 'fade', name: 'Fade' },
@@ -37,6 +37,7 @@ export const HOVER_STYLES: { id: HoverStyle; name: string }[] = [
   { id: 'slide', name: 'Slide' },
   { id: 'glitch', name: 'Glitch' },
   { id: 'pixelate', name: 'Pixelate' },
+  { id: 'underline', name: 'Underline' },
   { id: 'none', name: 'None' }
 ]
 

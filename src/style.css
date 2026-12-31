@@ -248,6 +248,23 @@ body {
   animation: tl-pixelate 0.45s steps(1, end);
 }
 
+.tl-link[data-hover='underline'] .tl-label {
+  background-image: linear-gradient(
+    to right, var(--accent), var(--accent2)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 2px;
+  transition: background-size 0.2s ease;
+}
+
+.tl-link[data-hover='underline']:is(
+  :hover, :focus-visible,
+  .tl-preview:hover *, .tl-preview:focus-visible *
+) .tl-label {
+  background-size: 100% 2px;
+}
+
 @keyframes tl-glitch {
   0% { text-shadow: 2px 0 var(--accent), -2px 0 var(--accent2); transform: translate(0); }
   20% { text-shadow: -2px 0 var(--accent), 2px 0 var(--accent2); transform: translate(-1px, 1px); }
